@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## v0.5: problem-discovery evaluation
+## 1.0.0rc1: release candidate
 
 | Module | Responsibility |
 | --- | --- |
@@ -34,7 +34,7 @@ python -m examples.two_domains
 ```
 
 The distribution is named `principia-core`; the Python import is `principia`.
-No package has been published to PyPI.
+MIT-licensed release candidate; no package has been published to PyPI. See [release instructions](docs/RELEASE.md).
 
 ## Quick start
 
@@ -108,3 +108,5 @@ Principia itself must not depend on either application.
 See [Development and distribution roadmap](docs/ROADMAP.md) for the phase gates and public development policy.
 
 [Phase 5 evaluation](docs/EVALUATION.md) documents the public reproducible synthetic benchmark and the limits of its evidence.
+
+**License:** MIT. The public source code and docs are licensed as described in [LICENSE](LICENSE); excluded private application data is not part of this distribution.

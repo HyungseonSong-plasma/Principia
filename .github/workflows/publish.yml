@@ -1,0 +1,106 @@
+name: Publish Principia manually
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version in pyproject.toml (for example 1.0.0rc1)
+        required: true
+        type: string
+      target:
+        description: Distribution target
+        required: true
+        type: choice
+        options:
+          - github
+          - testpypi
+          - pypi
+      confirmation:
+        description: Type PUBLISH to confirm the selected public distribution target
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: principia-publish-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact intended version and MIT metadata
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          p=tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          assert p["version"] == os.environ["EXPECTED_VERSION"]
+          assert p["license"] == "MIT" and Path("LICENSE").is_file()
+          PY
+      - run: python -m pip install build twine
+      - run: python -m unittest discover -s tests -v
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: |
+          python -m venv "${RUNNER_TEMP}/wheel-test"
+          "${RUNNER_TEMP}/wheel-test/bin/python" -m pip install --no-index --no-deps dist/*.whl
+          cd "${RUNNER_TEMP}"
+          wheel-test/bin/principia --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/*
+  github:
+    if: inputs.target == 'github'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment: github-release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - name: Create GitHub prerelease at the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Principia $VERSION" --prerelease --generate-notes
+  testpypi:
+    if: inputs.target == 'testpypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+  pypi:
+    if: inputs.target == 'pypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

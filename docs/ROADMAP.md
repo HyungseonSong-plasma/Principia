@@ -28,8 +28,8 @@ general correctness, autonomous understanding, or actual time saved.
   documents, screenshots, QPX mock-ups, credentials, or private corpora.
   Synthetic examples and reusable generic algorithms are public.
 - Release review still checks intellectual property, upstream rights, package
-  name availability and the selected open-source license. Public visibility is
-  not itself a license; the owner must select the license explicitly.
+  name availability and the selected open-source license. The owner selected MIT for the public engine;
+  excluded private data and third-party rights are not included.
 - No PyPI upload, release license, or external service deployment is authorized
   merely by this roadmap.
 
