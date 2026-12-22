@@ -4,11 +4,10 @@ Text clauses account for the original request; mapping is explicit and still
 unvalidated. Facts and observations are distinct records. Explicit constraints
 are checked as declarations, never injected into forward-chaining facts.
 """
-from dataclasses import asdict
 from .contracts import triple
 from .evidence import EvidenceRef, verify_all
 from .identity import ContractError, canonical, digest, require
-from .reasoning import audit, Rule
+from .reasoning import audit, Rule, rule_roster_digest
 from .provenance import loads
 
 SCHEMA = "principia.semantic-packet/0.2"
@@ -145,7 +144,7 @@ def evaluate_packet(packet, rules, root, **limits):
     obs = [triple(f["triple"]) for f in packet["observations"]]
     rules = tuple(rules)
     require(all(isinstance(r, Rule) for r in rules), "active Rule required")
-    rules_sha = digest([asdict(r) for r in sorted(rules,key=lambda r:r.id)])
+    rules_sha = rule_roster_digest(rules,rule_order=limits.get("rule_order","sorted"))
     derived = audit(facts, obs, rules, **limits)
     rows = [{"id":r["id"],"subject":r["triple"][0],"property":r["triple"][1],
              "expected":r["triple"][2],"strength":r["strength"],

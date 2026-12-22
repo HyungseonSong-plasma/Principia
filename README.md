@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## v0.3: evidence discovery and principle proposal
+## v0.4: independent client integration
 
 | Module | Responsibility |
 | --- | --- |
@@ -22,6 +22,7 @@ facts, rules, and independently collected observations.
 | `hypothesis` | Review-derived subject-only abstraction, explicit fixture validation, candidate finding preview |
 | `implications` | Bounded multi-step proof-bearing logical composition |
 | `investigation` | Guarded evidence → hypothesis → validation → preview pipeline |
+| `verified_preview` | Evidence-bound candidate findings with validation, roster and policy binding |
 
 Install locally (Python 3.10+):
 
@@ -94,8 +95,8 @@ The two applications should remain independently testable. Next steps:
 
 1. Versioned semantic packet and scoped rule pack are implemented in v0.2.
    Run comparative fixtures without changing either application's public API.
-2. Add adapters to each application and migrate narrowly, using exact baseline
-   checks and independent negative tests.
+2. v0.4 integrates narrow adapters using exact baseline checks and negative
+   tests; see [Phase 4 integration](docs/INTEGRATIONS.md).
 3. v0.3 implements bounded local evidence demands, scoped principle proposals,
    counterexamples and multi-step composition. General decision criteria and live acquisition remain future work.
 4. Add adapters for semantic extraction; ensure translations retain original

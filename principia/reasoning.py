@@ -3,9 +3,9 @@
 Extracted and generalized from FrontReviewer reasoning.py. The caller owns
 the domain rules. Missing observations are not affirmative contradictions.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from .contracts import triple, Triple
-from .identity import require
+from .identity import require, digest
 
 @dataclass(frozen=True)
 class Rule:
@@ -27,11 +27,16 @@ class Rule:
 def rule(id, conditions, result, rationale):
     return Rule(id, tuple(("?subject", *p) for p in conditions), ("?subject", *result), rationale)
 
-def _rules(rules):
+def _rules(rules, rule_order="sorted"):
     rules = tuple(rules)
     require(all(isinstance(r, Rule) for r in rules), "Rule required")
     require(len({r.id for r in rules}) == len(rules), "duplicate rule ID")
-    return tuple(sorted(rules, key=lambda r: r.id))
+    require(rule_order in ("sorted", "declared"), "invalid rule order")
+    return rules if rule_order=="declared" else tuple(sorted(rules, key=lambda r: r.id))
+
+def rule_roster_digest(rules, *, rule_order="sorted"):
+    """Bind the exact precedence when the adapter selects declared ordering."""
+    return digest([asdict(r) for r in _rules(rules,rule_order)])
 
 def _match(pattern, fact, env):
     env = dict(env)
@@ -44,13 +49,13 @@ def _match(pattern, fact, env):
             return None
     return env
 
-def infer(facts, rules, *, max_facts=10000, max_matches=1000000):
+def infer(facts, rules, *, max_facts=10000, max_matches=1000000, rule_order="sorted"):
     """Finite closure with deterministic first proof and explicit resource bounds."""
     require(type(max_facts) is int and max_facts > 0 and type(max_matches) is int and max_matches > 0, "invalid limits")
     known = {triple(f) for f in facts}
     require(not any(p.startswith("requires:") for _, p, _ in known), "requirements must be derived")
     require(len(known) <= max_facts, "fact budget exhausted")
-    rules = _rules(rules)
+    rules = _rules(rules, rule_order)
     proofs, examined = {}, 0
     while True:
         additions = {}
@@ -104,9 +109,9 @@ def audit(facts, observations, rules, **limits):
     return {"principles": [trace(f) for f in sorted(known) if f[1] == "principle" and f in proofs],
             "requirements": requirements, "findings": [r for r in requirements if r["status"] != "pass"]}
 
-def compose_rules(rules):
+def compose_rules(rules, *, rule_order="sorted"):
     """Conservative exact composition for a shared subject variable; candidates never activate."""
-    rules = _rules(rules)
+    rules = _rules(rules, rule_order)
     seen = {(frozenset(r.premises), r.conclusion) for r in rules}
     candidates = []
     for a in rules:

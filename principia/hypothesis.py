@@ -8,7 +8,7 @@ from dataclasses import asdict
 from .contracts import triple
 from .identity import require, digest
 from .evidence import verify_all, distinct_support
-from .reasoning import Rule, infer, audit
+from .reasoning import Rule, infer, audit, rule_roster_digest
 from .scope import match
 
 def propose_review(review, references, root):
@@ -109,6 +109,8 @@ def validate_hypothesis(proposal, active_rules, cases, **limits):
                         "missing":sorted(expected-added),"unexpected":sorted(added-expected),
                         "introduced_conflicts":sorted(introduced_conflicts),"actual_new_requirements":sorted(added)})
     return {"schema":"principia.hypothesis-validation/0.3","proposal_sha256":digest(proposal),
+            "active_rules_sha256":rule_roster_digest(active_rules,rule_order=limits.get("rule_order","sorted")),
+            "inference_options":dict(limits),
             "status":"TECHNICALLY_CHECKED" if all(r["pass"] for r in results) else "REJECTED",
             "cases":results,"activation":"NOT_EXECUTED","semantic_validity":"NOT_EVALUATED"}
 
