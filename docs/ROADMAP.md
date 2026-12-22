@@ -18,21 +18,19 @@ A phase is not complete just because the module exists. Its exit evidence must
 be measured on the declared scope. Passing a synthetic fixture cannot establish
 general correctness, autonomous understanding, or actual time saved.
 
-## Proposed distribution boundary (not a license or an announcement)
+## Public development policy
 
-- Public core: versioned contracts and interfaces, provenance, scoped logic,
-  conservative composition, technical validation and basic workflow.
-- Potential commercial extensions: advanced evidence acquisition, new
-  principle proposal/validation workflows, autonomous remediation, enterprise
-  integration and support. Keep unpublished implementation and project data
-  outside the public repository until the owner approves the release scope.
-- Client adapters own domain mapping. Do not publish private reference
-  documents, screenshots, application mock-ups, credentials or corpora.
-- Package names and paid features are provisional. No production price,
-  commercial terms, license grant or PyPI publication is decided here.
-  Check ownership, upstream rights, licensing and name availability before
-  public release. Public repository visibility is not itself a license.
+- Develop the entire general-purpose Principia engine in this public repository,
+  including evidence discovery, principle proposal, counterexample checks,
+  autonomous improvement infrastructure and packaging. No planned paid-only
+  engine split.
+- Client applications own domain mappings. Never publish private reference
+  documents, screenshots, QPX mock-ups, credentials, or private corpora.
+  Synthetic examples and reusable generic algorithms are public.
+- Release review still checks intellectual property, upstream rights, package
+  name availability and the selected open-source license. Public visibility is
+  not itself a license; the owner must select the license explicitly.
+- No PyPI upload, release license, or external service deployment is authorized
+  merely by this roadmap.
 
-Clients should depend on pinned releases rather than copy source files.
-A proprietary extension should use public interfaces rather than require
-the public core to import the extension.
+Clients should depend on pinned public releases rather than copy source files.

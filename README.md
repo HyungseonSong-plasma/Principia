@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## v0.2: semantic contracts and foundation
+## v0.3: evidence discovery and principle proposal
 
 | Module | Responsibility |
 | --- | --- |
@@ -18,6 +18,10 @@ facts, rules, and independently collected observations.
 | `workflow` | Dependency ordering and traceable execution of explicitly supplied handlers |
 | `engine` | Evidence-bound structured task evaluation |
 | `packet`, `rulepack` | Versioned semantic packet, exact raw-request coverage, typed requirements, scoped active/candidate rule selection |
+| `discovery` | Demand-driven scoped local evidence retrieval with counterevidence and explicit budgets |
+| `hypothesis` | Review-derived subject-only abstraction, explicit fixture validation, candidate finding preview |
+| `implications` | Bounded multi-step proof-bearing logical composition |
+| `investigation` | Guarded evidence → hypothesis → validation → preview pipeline |
 
 Install locally (Python 3.10+):
 
@@ -73,7 +77,8 @@ traceability and explicit acceptance mappings. See [Semantic Contract](docs/SEMA
   The caller must explicitly choose an active rule roster. Exact regression
   closure is checked for the supplied regression cases only.
 - Live retrieval, full decision/alternative scoring, arbitrary profile synthesis,
-  semantic mapping validation, and client migration remain future work.
+  semantic mapping validation, evidence-bound production target observation, and client migration remain future work.
+- See [Phase 3 discovery contract](docs/DISCOVERY.md) for conditional proposals, bounded search, and validation limits.
 
 ## Origin and migration
 
@@ -91,11 +96,11 @@ The two applications should remain independently testable. Next steps:
    Run comparative fixtures without changing either application's public API.
 2. Add adapters to each application and migrate narrowly, using exact baseline
    checks and independent negative tests.
-3. Generalize evidence demand/collection planning and decision criteria from
-   Trends. Introduce explicit scoped principle proposals and counterexamples.
+3. v0.3 implements bounded local evidence demands, scoped principle proposals,
+   counterexamples and multi-step composition. General decision criteria and live acquisition remain future work.
 4. Add adapters for semantic extraction; ensure translations retain original
    intent, limitations and source anchors.
 
 Principia itself must not depend on either application.
 
-See [Development and distribution roadmap](docs/ROADMAP.md) for the phase gates and proposed public/commercial boundary.
+See [Development and distribution roadmap](docs/ROADMAP.md) for the phase gates and public development policy.
