@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## v0.4: independent client integration
+## v0.5: problem-discovery evaluation
 
 | Module | Responsibility |
 | --- | --- |
@@ -23,6 +23,7 @@ facts, rules, and independently collected observations.
 | `implications` | Bounded multi-step proof-bearing logical composition |
 | `investigation` | Guarded evidence → hypothesis → validation → preview pipeline |
 | `verified_preview` | Evidence-bound candidate findings with validation, roster and policy binding |
+| `benchmark` | Sealed check universe, separate truth/prediction receipts, recall/precision/coverage/abstention metrics |
 
 Install locally (Python 3.10+):
 
@@ -105,3 +106,5 @@ The two applications should remain independently testable. Next steps:
 Principia itself must not depend on either application.
 
 See [Development and distribution roadmap](docs/ROADMAP.md) for the phase gates and public development policy.
+
+[Phase 5 evaluation](docs/EVALUATION.md) documents the public reproducible synthetic benchmark and the limits of its evidence.

@@ -5,7 +5,7 @@ from .reasoning import Rule, rule, infer, audit, compose_rules
 from .synthesis import synthesize
 from .admission import assess_candidate
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 from .engine import evaluate
 from .packet import SCHEMA, validate_packet, read_packet, write_packet, packet_digest, evaluate_packet
@@ -21,3 +21,5 @@ from .implications import derive_implications
 from .investigation import investigate_review
 
 from .verified_preview import preview_packet
+
+from .benchmark import seal_manifest, project_audit, prediction_receipt, score, compare
