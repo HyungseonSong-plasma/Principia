@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "principia-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "Domain-independent, evidence-bounded principle reasoning"
 requires-python = ">=3.10"
 dependencies = []

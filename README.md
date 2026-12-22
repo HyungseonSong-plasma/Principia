@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## v0.1: foundation
+## v0.2: semantic contracts and foundation
 
 | Module | Responsibility |
 | --- | --- |
@@ -17,6 +17,7 @@ facts, rules, and independently collected observations.
 | `admission` | Declared positive, negative and regression fixtures for candidate rules |
 | `workflow` | Dependency ordering and traceable execution of explicitly supplied handlers |
 | `engine` | Evidence-bound structured task evaluation |
+| `packet`, `rulepack` | Versioned semantic packet, exact raw-request coverage, typed requirements, scoped active/candidate rule selection |
 
 Install locally (Python 3.10+):
 
@@ -54,9 +55,8 @@ Source documents are pinned by SHA-256; each referenced JSON value is separately
 pinned by canonical SHA-256. Each assertion has explicit evidence IDs and an
 interpretation. An unresolved Task blocks execution. Goal and constraints are
 metadata: the application must translate them into rules/acceptance checks;
-the library does not interpret natural-language constraints. Task and evidence
-input contracts are Python dataclasses in this revision; serialized versioned
-schemas are future work.
+the library does not interpret natural-language constraints. The versioned JSON semantic packet in v0.2 adds clause-to-fact/requirement
+traceability and explicit acceptance mappings. See [Semantic Contract](docs/SEMANTIC_CONTRACT.md).
 
 ## Boundaries
 
@@ -87,8 +87,8 @@ private source corpus, mock-ups, profile or production rule packs are included.
 
 The two applications should remain independently testable. Next steps:
 
-1. Run comparative fixtures against existing behavior without changing either
-   application's public API. Choose versioned fact/evidence/requirement schemas.
+1. Versioned semantic packet and scoped rule pack are implemented in v0.2.
+   Run comparative fixtures without changing either application's public API.
 2. Add adapters to each application and migrate narrowly, using exact baseline
    checks and independent negative tests.
 3. Generalize evidence demand/collection planning and decision criteria from
@@ -97,3 +97,5 @@ The two applications should remain independently testable. Next steps:
    intent, limitations and source anchors.
 
 Principia itself must not depend on either application.
+
+See [Development and distribution roadmap](docs/ROADMAP.md) for the phase gates and proposed public/commercial boundary.
