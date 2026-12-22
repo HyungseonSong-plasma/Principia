@@ -1,0 +1,99 @@
+# Principia
+
+**Principle-based, evidence-bounded reasoning.** A small independent Python
+library for reusable reasoning; no training, models, network, browser, or domain
+dependencies. An application supplies its own source adapters, interpretations,
+facts, rules, and independently collected observations.
+
+## v0.1: foundation
+
+| Module | Responsibility |
+| --- | --- |
+| `contracts` | Structured task, assertions and semantic extraction adapter protocol |
+| `identity`, `provenance`, `evidence` | Canonical identities, strict JSON, pinned source/anchor verification |
+| `scope` | MATCH / NO_MATCH / UNKNOWN applicability |
+| `synthesis` | Join caller-defined evidence roles; preserve gaps, scope uncertainty and counterevidence |
+| `reasoning` | Finite positive rule closure, proof traces, conservative rule composition and audit |
+| `admission` | Declared positive, negative and regression fixtures for candidate rules |
+| `workflow` | Dependency ordering and traceable execution of explicitly supplied handlers |
+| `engine` | Evidence-bound structured task evaluation |
+
+Install locally (Python 3.10+):
+
+```sh
+python -m pip install .
+python -m unittest discover -s tests -v
+python -m examples.two_domains
+```
+
+The distribution is named `principia-core`; the Python import is `principia`.
+No package has been published to PyPI.
+
+## Quick start
+
+```python
+from principia import rule, audit, compose_rules
+
+rules = [
+    rule("P", [("operation", "irreversible")],
+         ("principle", "intent_confirmation"), "Irreversible actions need intentional confirmation."),
+    rule("R", [("principle", "intent_confirmation")],
+         ("requires:confirmation", "present"), "Confirmation is required."),
+]
+facts = [("delete", "operation", "irreversible")]
+observations = [("delete", "confirmation", "absent")]
+report = audit(facts, observations, rules)
+assert report["findings"][0]["status"] == "mismatch"
+candidates = compose_rules(rules)  # outputs candidates, never activates them
+```
+
+The low-level audit takes explicitly supplied facts, not verified source truth.
+For evidence-bound execution, use `Task`, `Assertion`, `EvidenceRef` and
+`evaluate(task, assertions, observations, rules, references, root)`.
+Source documents are pinned by SHA-256; each referenced JSON value is separately
+pinned by canonical SHA-256. Each assertion has explicit evidence IDs and an
+interpretation. An unresolved Task blocks execution. Goal and constraints are
+metadata: the application must translate them into rules/acceptance checks;
+the library does not interpret natural-language constraints. Task and evidence
+input contracts are Python dataclasses in this revision; serialized versioned
+schemas are future work.
+
+## Boundaries
+
+- No arbitrary natural-language understanding: the `SemanticExtractor` protocol
+  defines an adapter boundary, not a language model implementation.
+- No invented or automatically activated domain principle. Composition preserves
+  exact antecedents; supported rules are positive and finite. Evidence synthesis
+  requires an explicitly supplied pattern/role mapping and is provisional.
+- Source hashes prove local integrity, not authenticity or semantic correctness.
+  Distinct declared lineages are not proof of independent evidence. Absence of
+  counterevidence in the inputs is not proof that no counterexamples exist.
+- `unobserved` is different from `mismatch`; no automatic source modification.
+- Candidate admission checks **declared** fixtures, not general truth or approval.
+  The caller must explicitly choose an active rule roster. Exact regression
+  closure is checked for the supplied regression cases only.
+- Live retrieval, full decision/alternative scoring, arbitrary profile synthesis,
+  semantic mapping validation, and client migration remain future work.
+
+## Origin and migration
+
+This foundation extracts domain-independent algorithms from Trends Adaptive
+Intelligence v0.9 (identity, strict provenance reads, scope matching,
+dependency scheduling and evidence-role synthesis) and FrontReviewer v0.11
+(positive triple inference, proof-producing audit and conservative rule
+composition). The extracted logic is generalized and guarded; it is not a
+drop-in replacement for the full original pipelines. No application data,
+private source corpus, mock-ups, profile or production rule packs are included.
+
+The two applications should remain independently testable. Next steps:
+
+1. Run comparative fixtures against existing behavior without changing either
+   application's public API. Choose versioned fact/evidence/requirement schemas.
+2. Add adapters to each application and migrate narrowly, using exact baseline
+   checks and independent negative tests.
+3. Generalize evidence demand/collection planning and decision criteria from
+   Trends. Introduce explicit scoped principle proposals and counterexamples.
+4. Add adapters for semantic extraction; ensure translations retain original
+   intent, limitations and source anchors.
+
+Principia itself must not depend on either application.
