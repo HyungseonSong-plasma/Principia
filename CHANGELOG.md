@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — Stable API release (2026-12-23)
+- Promote the independently integrated, tested 1.0 release candidate without
+  changing rule semantics, schema versions, or evidence contracts.
+- Verify the universal wheel and source distribution against the exact version,
+  and keep index publishing explicitly owner-controlled.
+- Stable API version is not a claim of general reasoning correctness.
+
 ## 1.0.0rc1 — Release candidate
 - Packaging metadata, source distribution and universal wheel.
 - CLI for evidence-bound audit and held-back benchmark scoring/comparison.

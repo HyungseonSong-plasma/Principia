@@ -1,8 +1,7 @@
-# Principia release candidate and publishing
+# Principia stable API release and publishing
 
 Package distribution name: `principia-core`; Python module and CLI:
-`principia`. Version `1.0.0rc1` is a **pre-release**, not a stable production
-1.0. The owner selected MIT; the license applies to the public Principia
+`principia`. Version `1.0.0` is the stable API release. It does not certify arbitrary domain or production behavior. The owner selected MIT; the license applies to the public Principia
 software and associated public documentation, not any excluded private
 application data or third-party rights.
 
@@ -17,12 +16,12 @@ python -m principia --help
 
 Or use the matching built wheel:
 ```sh
-python -m pip install --no-deps principia_core-1.0.0rc1-py3-none-any.whl
+python -m pip install --no-deps principia_core-1.0.0-py3-none-any.whl
 ```
 
 After an authorized publication to PyPI (not before):
 ```sh
-python -m pip install --pre principia-core==1.0.0rc1
+python -m pip install principia-core==1.0.0
 ```
 
 ## Build and verify
@@ -66,7 +65,7 @@ package version, a destination and the typed confirmation `PUBLISH`.
    - Workflow: `publish.yml`
    - Environment: `testpypi` or `pypi`, respectively.
 4. On GitHub Actions select **Publish Principia manually**, enter the exact
-   version, select `github` to create the GitHub candidate prerelease or
+   version, select `github` to create the GitHub release or
    `testpypi` for the test index (separate account). Only then select `pypi`
    to publish the same tested version on the real index.
 5. Verify wheel/sdist hashes and install in a clean environment from the

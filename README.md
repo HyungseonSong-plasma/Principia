@@ -5,7 +5,7 @@ library for reusable reasoning; no training, models, network, browser, or domain
 dependencies. An application supplies its own source adapters, interpretations,
 facts, rules, and independently collected observations.
 
-## 1.0.0rc1: release candidate
+## 1.0.0: stable API release
 
 | Module | Responsibility |
 | --- | --- |
@@ -34,7 +34,7 @@ python -m examples.two_domains
 ```
 
 The distribution is named `principia-core`; the Python import is `principia`.
-MIT-licensed release candidate; no package has been published to PyPI. See [release instructions](docs/RELEASE.md).
+MIT-licensed stable API release. Index publication requires owner authorization. See [release instructions](docs/RELEASE.md).
 
 ## Quick start
 

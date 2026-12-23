@@ -5,7 +5,7 @@ from .reasoning import Rule, rule, infer, audit, compose_rules
 from .synthesis import synthesize
 from .admission import assess_candidate
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 
 from .engine import evaluate
 from .packet import SCHEMA, validate_packet, read_packet, write_packet, packet_digest, evaluate_packet

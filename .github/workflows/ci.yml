@@ -36,6 +36,7 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check --strict dist/*
+      - run: python tools/verify_dist.py dist/principia_core-1.0.0-py3-none-any.whl dist/principia_core-1.0.0.tar.gz --version 1.0.0
       - run: |
           python -m venv "${RUNNER_TEMP}/wheel-test"
           "${RUNNER_TEMP}/wheel-test/bin/python" -m pip install --no-index --no-deps dist/*.whl
