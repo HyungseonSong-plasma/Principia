@@ -1,102 +1,59 @@
-name: Publish Principia manually
+name: Publish verified Principia v1.0.0 to production PyPI
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Exact package version in pyproject.toml (for example 1.0.0)
-        required: true
-        type: string
-      target:
-        description: Distribution target
-        required: true
-        type: choice
-        options:
-          - github
-          - testpypi
-          - pypi
-      confirmation:
-        description: Type PUBLISH to confirm the selected public distribution target
-        required: true
-        type: string
-permissions:
-  contents: read
+  push:
+    branches: [publish-pypi/v1.0.0]
+    paths: [.github/workflows/publish.yml]
+permissions: {}
 concurrency:
-  group: principia-publish-${{ inputs.target }}
+  group: principia-core-pypi-1-0-0
   cancel-in-progress: false
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Verify exact intended version and MIT metadata
-        env:
-          EXPECTED_VERSION: ${{ inputs.version }}
-        run: |
-          python - <<'PY'
-          import os, tomllib
-          from pathlib import Path
-          p=tomllib.loads(Path("pyproject.toml").read_text())["project"]
-          assert p["version"] == os.environ["EXPECTED_VERSION"] == "1.0.0"
-          assert p["license"] == "MIT" and Path("LICENSE").is_file()
-          PY
-      - run: python -m pip install build twine
-      - run: python -m unittest discover -s tests -v
-      - run: python -m benchmarks.run predict "${RUNNER_TEMP}/principia-benchmark"
-      - run: python -m benchmarks.run score "${RUNNER_TEMP}/principia-benchmark"
-      - run: python -m build
-      - run: python -m twine check --strict dist/*
-      - run: python tools/verify_dist.py dist/principia_core-1.0.0-py3-none-any.whl dist/principia_core-1.0.0.tar.gz --version 1.0.0
-      - run: |
-          python -m venv "${RUNNER_TEMP}/wheel-test"
-          "${RUNNER_TEMP}/wheel-test/bin/python" -m pip install --no-index --no-deps dist/*.whl
-          cd "${RUNNER_TEMP}"
-          wheel-test/bin/principia --version
-      - uses: actions/upload-artifact@v4
-        with:
-          name: distributions
-          path: dist/*
-  github:
-    if: inputs.target == 'github'
-    needs: build
+  verify-release:
+    if: github.repository == 'HyungseonSong-plasma/Principia' && github.ref == 'refs/heads/publish-pypi/v1.0.0'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    environment: github-release
+      contents: read
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: distributions
-          path: dist
-      - name: Create GitHub release at the tested commit
+          python-version: '3.12'
+      - name: Download only qualified GitHub release files
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-        run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Principia $VERSION" --generate-notes
-  testpypi:
-    if: inputs.target == 'testpypi'
-    needs: build
-    runs-on: ubuntu-latest
-    environment: testpypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/v1.0.0" --jq .sha)" = "1965838574c30f5c4198bbaa2382a94eb0cae7c8"
+          gh release download v1.0.0 --repo "$GH_REPO" --dir dist --pattern 'principia_core-1.0.0-py3-none-any.whl' --pattern 'principia_core-1.0.0.tar.gz'
+          cd dist
+          sha256sum -c <<'SUMS'
+          00721f825becd946693162cb7d92cf3fe227049d5df19592aae29a1169ee6751  principia_core-1.0.0-py3-none-any.whl
+          43ea33566aaf9eeffb9fe1ffed01c80c6c20f824ac77fdaeaad815894ad6ab03  principia_core-1.0.0.tar.gz
+          SUMS
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+      - name: Check production version not already distributed
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error
+          try:
+              with urllib.request.urlopen("https://pypi.org/pypi/principia-core/1.0.0/json", timeout=30) as response:
+                  raise SystemExit("Version already present; stop rather than overwrite")
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+              print("Version not yet present on production PyPI")
+          PY
+      - name: Check package metadata
+        run: |
+          python -m pip install twine
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
         with:
-          name: distributions
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-  pypi:
-    if: inputs.target == 'pypi'
-    needs: build
+          name: exact-qualified-distributions
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: verify-release
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -104,6 +61,57 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: distributions
+          name: exact-qualified-distributions
           path: dist
+      - name: Recheck distribution hashes before upload
+        run: |
+          cd dist
+          sha256sum -c <<'SUMS'
+          00721f825becd946693162cb7d92cf3fe227049d5df19592aae29a1169ee6751  principia_core-1.0.0-py3-none-any.whl
+          43ea33566aaf9eeffb9fe1ffed01c80c6c20f824ac77fdaeaad815894ad6ab03  principia_core-1.0.0.tar.gz
+          SUMS
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
       - uses: pypa/gh-action-pypi-publish@release/v1
+  verify-production-index:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare PyPI file digests to exact tested release
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, json, time
+          expected = {"principia_core-1.0.0-py3-none-any.whl":"00721f825becd946693162cb7d92cf3fe227049d5df19592aae29a1169ee6751","principia_core-1.0.0.tar.gz":"43ea33566aaf9eeffb9fe1ffed01c80c6c20f824ac77fdaeaad815894ad6ab03"}
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen("https://pypi.org/pypi/principia-core/1.0.0/json", timeout=30) as response:
+                      data = json.load(response)
+                  actual = {f["filename"]: f["digests"]["sha256"] for f in data["urls"]}
+                  if actual == expected:
+                      print("PYPI_SHA256_MATCH", actual)
+                      break
+                  print("Waiting for matching file listing", actual)
+              except (urllib.error.URLError, TimeoutError) as exc:
+                  print("Waiting for index", exc)
+              time.sleep(10)
+          else:
+              raise SystemExit("PyPI distribution digest mismatch or unavailable")
+          PY
+      - name: Install from production PyPI with qualified wheel hash lock
+        run: |
+          cat > requirements-release.txt <<'LOCK'
+          principia-core==1.0.0 --hash=sha256:00721f825becd946693162cb7d92cf3fe227049d5df19592aae29a1169ee6751
+          LOCK
+          python -m venv clean-install
+          source clean-install/bin/activate
+          for attempt in 1 2 3 4 5 6; do
+            if python -m pip --isolated install --index-url https://pypi.org/simple/ --only-binary=:all: --require-hashes -r requirements-release.txt; then break; fi
+            if [ "$attempt" = 6 ]; then exit 1; fi
+            sleep 10
+          done
+          python -m pip check
+          principia --version
+          python -c 'import principia; assert principia.__version__ == "1.0.0"'
+          echo PYPI_PRINCIPIA_1_0_PASS
